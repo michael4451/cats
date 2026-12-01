@@ -1,6 +1,6 @@
 // Service worker: makes the app work fully offline.
 // Bump VERSION whenever any file changes so phones pick up the update.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = 'cats-' + VERSION;
 const FILES = [
   './',

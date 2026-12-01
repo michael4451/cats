@@ -5,7 +5,7 @@
    All data is stored locally on the phone (localStorage).
    ========================================================= */
 
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.1.0';
 const STORAGE_KEY = 'cat-feeding-tracker-v1';
 
 const MEALS = [
@@ -52,7 +52,24 @@ function saveState() {
   }
 }
 
+// The cats Yehudit feeds today. She can rename / delete / add more in Settings.
+const DEFAULT_CATS = [
+  { name: 'אפורי',     emoji: '🐈',   color: '#555555' },
+  { name: 'סוס פוני',  emoji: '🦁',   color: '#8d6e63' },
+  { name: 'מיצי',      emoji: '😺',   color: '#f28c38' },
+  { name: 'ג׳ינג׳י',   emoji: '🐯',   color: '#d4a017' },
+  { name: 'שחורי',     emoji: '🐈‍⬛', color: '#9b6bd6' }
+];
+
 let state = loadState();
+
+// First launch (or a phone that opened the app before the default list existed):
+// fill in the default cats once. After that, Yehudit's own list is never touched.
+if (!state.seeded && state.cats.length === 0) {
+  state.cats = DEFAULT_CATS.map((c, i) => ({ id: 'c' + Date.now().toString(36) + i, ...c }));
+  state.seeded = true;
+  saveState();
+}
 
 // Ask the browser not to clear our data when space is low.
 if (navigator.storage && navigator.storage.persist) {
@@ -545,7 +562,7 @@ function importData(file) {
       const d = JSON.parse(reader.result);
       if (!Array.isArray(d.cats) || typeof d.log !== 'object') throw new Error('bad');
       confirmSheet('שחזור מגיבוי', `בגיבוי יש ${d.cats.length} חתולים. הנתונים הנוכחיים יוחלפו. להמשיך?`, 'כן, לשחזר', () => {
-        state = { cats: d.cats, log: d.log, createdAt: d.createdAt || Date.now() };
+        state = { cats: d.cats, log: d.log, createdAt: d.createdAt || Date.now(), seeded: true };
         saveState();
         render();
         toast('הגיבוי שוחזר ✅');
